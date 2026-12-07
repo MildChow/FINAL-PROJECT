@@ -1,175 +1,227 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Canvas Art Studio</title>
+<title>Virtual Art Gallery</title>
 
 <style>
 * {
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-    background: #151515;
-    color: rgb(125, 105, 255);
-    font-family: Arial, sans-serif;
-    padding: 25px;
+    font-family: Georgia, serif;
+    background: #f5f3ef;
+    color: #252525;
+    overflow-x: hidden;
 }
+
+/* HEADER */
 
 header {
     text-align: center;
-    margin-bottom: 30px;
+    padding: 35px 20px 25px;
+    border-bottom: 1px solid #dedbd5;
 }
 
 header h1 {
-    font-size: 32px;
-    margin-bottom: 8px;
+    font-size: 38px;
+    font-weight: normal;
+    letter-spacing: 5px;
+    text-transform: uppercase;
 }
 
 header p {
-    color: #aaa;
+    margin-top: 12px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #777;
 }
+
+/* GALLERY */
 
 .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 25px;
-    max-width: 1450px;
-    margin: auto;
+    max-width: 950px;
+    margin: 35px auto;
+    padding: 0 20px;
+    text-align: center;
 }
 
-.card {
-    background: #242424;
-    padding: 15px;
-    border-radius: 13px;
-    border: 1px solid #393939;
+.gallery-label {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #888;
+    margin-bottom: 25px;
 }
 
-.card h3 {
-    margin-bottom: 12px;
+.viewport {
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
 }
 
-.artboard {
+.viewport:active {
+    cursor: grabbing;
+}
+
+.track {
+    display: flex;
+    transition: transform 0.5s ease;
+}
+
+.canvas-slide {
+    min-width: 100%;
+    padding: 10px 35px 20px;
+}
+
+.canvas {
     width: 100%;
-    aspect-ratio: 4 / 3;
-    background: rgb(93, 85, 211);
+    height: 430px;
+    background: #fff;
+    border: 12px solid white;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
     overflow: hidden;
-    border-radius: 5px;
-    border: 1px solid #555;
 }
 
-.layer {
-    position: absolute;
-    width: 130px;
-    height: 130px;
-    object-fit: contain;
-    cursor: grab;
-    transform-origin: center;
-    user-select: none;
-    touch-action: none;
-}
-
-.layer.selected {
-    outline: 2px dashed #706cff;
-}
-
-.text-layer {
-    position: absolute;
-    min-width: 50px;
-    padding: 4px;
-    cursor: grab;
-    user-select: none;
-    touch-action: none;
-    white-space: pre-wrap;
-    transform-origin: center;
-}
-
-.text-layer.selected {
-    outline: 2px dashed #706cff;
-}
-
-.controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 12px;
-}
-
-button, .upload {
-    background: #414141;
-    color: white;
-    border: none;
-    padding: 9px 11px;
-    border-radius: 7px;
-    cursor: pointer;
-    font-size: 12px;
-}
-
-button:hover, .upload:hover {
-    background: #606060;
-}
-
-.upload {
-    background: #6965ef;
-}
-
-input[type=file] {
-    display: none;
-}
-
-input[type=color] {
-    width: 36px;
-    height: 32px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-}
-
-input[type=range] {
+.canvas img {
     width: 100%;
-    accent-color: #716dff;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+    pointer-events: none;
 }
 
-.tool-panel {
-    margin-top: 13px;
-    padding: 11px;
-    background: #303030;
-    border-radius: 8px;
+.empty-message {
+    color: #b8b4ad;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    line-height: 2;
 }
 
-.tool-panel label {
+.empty-message span {
     display: block;
-    font-size: 12px;
-    color: #ccc;
-    margin-bottom: 7px;
-}
-
-.tool-panel input[type=range] {
+    font-size: 35px;
     margin-bottom: 10px;
 }
 
-.tool-panel input[type=number],
-.tool-panel input[type=text] {
-    width: 100%;
-    padding: 8px;
-    background: #191919;
-    border: 1px solid #555;
-    color: white;
-    border-radius: 5px;
-    margin-bottom: 8px;
+.upload-label {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 11px 25px;
+    border: 1px solid #aaa49b;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    transition: 0.3s;
 }
 
-.tool-panel input[type=color] {
-    vertical-align: middle;
+.upload-label:hover {
+    background: #252525;
+    color: white;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+/* CAPTION */
+
+.caption {
+    width: 80%;
+    max-width: 500px;
+    display: block;
+    margin: 20px auto 0;
+    padding: 12px;
+    border: none;
+    border-bottom: 1px solid #c8c3bb;
+    background: transparent;
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    outline: none;
+    resize: none;
+}
+
+.caption::placeholder {
+    color: #aaa49b;
+    font-style: italic;
+}
+
+/* NAVIGATION */
+
+.navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 45px;
+    margin-top: 35px;
+}
+
+.arrow {
+    background: none;
+    border: 1px solid #bbb5ab;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.arrow:hover {
+    background: #252525;
+    color: white;
+    border-color: #252525;
+}
+
+.counter {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #777;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 35px 15px;
+    margin-top: 50px;
+    border-top: 1px solid #dedbd5;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #999;
 }
 
 @media(max-width: 600px) {
-    body { padding: 12px; }
-    header h1 { font-size: 25px; }
+    header h1 {
+        font-size: 25px;
+    }
+
+    .canvas {
+        height: 300px;
+    }
+
+    .canvas-slide {
+        padding: 10px 8px 20px;
+    }
+
+    .navigation {
+        gap: 25px;
+    }
 }
 </style>
 </head>
@@ -177,364 +229,182 @@ input[type=range] {
 <body>
 
 <header>
-    <h1>✦ Canvas Art Studio</h1>
-    <p>Create, arrange, edit and download your artwork.</p>
+    <h1>The Virtual Gallery</h1>
+    <p>A SPACE FOR YOUR CREATIVITY</p>
 </header>
 
-<div class="gallery" id="gallery"></div>
+<main class="gallery">
+
+    <div class="gallery-label">
+        EXPLORE THE COLLECTION
+    </div>
+
+    <div class="viewport" id="viewport">
+        <div class="track" id="track">
+
+            <!-- SIX CANVASES -->
+            <script>
+            for (let i = 1; i <= 6; i++) {
+                document.write(`
+                    <div class="canvas-slide">
+
+                        <div class="canvas">
+
+                            <div class="empty-message" id="empty${i}">
+                                <span>＋</span>
+                                YOUR ARTWORK GOES HERE
+                            </div>
+
+                            <img id="image${i}" alt="Artwork ${i}">
+
+                        </div>
+
+                        <label class="upload-label"
+                               for="upload${i}">
+                            + ADD YOUR ARTWORK
+                        </label>
+
+                        <input
+                            type="file"
+                            id="upload${i}"
+                            accept="image/*"
+                            onchange="uploadImage(event, ${i})"
+                        >
+
+                        <textarea
+                            class="caption"
+                            placeholder="Write a caption for your artwork..."
+                            rows="2"
+                        ></textarea>
+
+                    </div>
+                `);
+            }
+            </script>
+
+        </div>
+    </div>
+
+    <!-- ARROW BUTTONS -->
+
+    <div class="navigation">
+
+        <button class="arrow" onclick="move(-1)">
+            &#8592;
+        </button>
+
+        <div class="counter" id="counter">
+            01 / 06
+        </div>
+
+        <button class="arrow" onclick="move(1)">
+            &#8594;
+        </button>
+
+    </div>
+
+</main>
+
+<footer>
+    THE VIRTUAL GALLERY · YOUR ART · YOUR SPACE
+</footer>
 
 <script>
-const gallery = document.getElementById("gallery");
 
-let selected = null;
-let activeArtboard = null;
-let drag = null;
-let imageCount = 0;
+// CURRENT CANVAS
 
-for (let i = 1; i <= 5; i++) {
+let current = 0;
+const total = 6;
 
-    const card = document.createElement("section");
-    card.className = "card";
+const track = document.getElementById("track");
+const counter = document.getElementById("counter");
 
-    card.innerHTML = `
-        <h3>Canvas ${i}</h3>
+// SWITCH CANVASES
 
-        <div class="artboard"></div>
+function updateGallery() {
+    track.style.transform =
+        `translateX(-${current * 100}%)`;
 
-        <div class="controls">
-            <label class="upload">
-                + Upload Images
-                <input type="file" accept="image/*" multiple>
-            </label>
-
-            <button class="add-text">Add Text</button>
-            <button class="delete">Delete Selected</button>
-            <button class="download">Download PNG</button>
-            <button class="reset">Clear Canvas</button>
-        </div>
-
-        <div class="tool-panel">
-            <label>Canvas Background</label>
-            <input class="background" type="color" value="#ffffff">
-
-            <hr style="border-color:#555;margin:10px 0">
-
-            <label>Selected Layer Size</label>
-            <input class="size" type="range"
-                min="30" max="350" value="130">
-
-            <label>Rotation</label>
-            <input class="rotation" type="range"
-                min="0" max="360" value="0">
-
-            <label>Text Content</label>
-            <input class="text-content" type="text"
-                placeholder="Select a text layer">
-
-            <label>Text Color</label>
-            <input class="text-color" type="color"
-                value="#000000">
-
-            <label>Text Size</label>
-            <input class="font-size" type="range"
-                min="10" max="80" value="24">
-        </div>
-    `;
-
-    gallery.appendChild(card);
-
-    const board = card.querySelector(".artboard");
-    const upload = card.querySelector('input[type=file]');
-
-    function selectLayer(layer) {
-        if (activeArtboard !== board) {
-            selected = null;
-        }
-
-        board.querySelectorAll(".selected")
-            .forEach(el => el.classList.remove("selected"));
-
-        selected = layer;
-        activeArtboard = board;
-
-        if (layer) {
-            layer.classList.add("selected");
-
-            const isText = layer.classList.contains("text-layer");
-
-            card.querySelector(".rotation").value =
-                Number(layer.dataset.rotation || 0);
-
-            card.querySelector(".size").value =
-                Number(layer.dataset.size || 130);
-
-            if (isText) {
-                card.querySelector(".text-content").value =
-                    layer.textContent;
-
-                card.querySelector(".font-size").value =
-                    parseInt(layer.style.fontSize) || 24;
-
-                card.querySelector(".text-color").value =
-                    rgbToHex(getComputedStyle(layer).color);
-            }
-        }
-    }
-
-    function rgbToHex(color) {
-        const values = color.match(/\d+/g);
-        if (!values || values.length < 3) return "#000000";
-
-        return "#" + values.slice(0,3)
-            .map(x => Number(x).toString(16).padStart(2,"0"))
-            .join("");
-    }
-
-    function updateTransform(layer) {
-        layer.style.transform =
-            `rotate(${layer.dataset.rotation || 0}deg)`;
-    }
-
-    function addDrag(layer) {
-        layer.addEventListener("pointerdown", e => {
-            if (e.button !== 0) return;
-
-            e.preventDefault();
-            selectLayer(layer);
-
-            const boardRect = board.getBoundingClientRect();
-            const layerRect = layer.getBoundingClientRect();
-
-            drag = {
-                layer,
-                board,
-                card,
-                pointerId: e.pointerId,
-                offsetX: e.clientX - layerRect.left,
-                offsetY: e.clientY - layerRect.top,
-                boardRect
-            };
-
-            layer.setPointerCapture(e.pointerId);
-        });
-
-        layer.addEventListener("pointermove", e => {
-            if (!drag || drag.layer !== layer) return;
-
-            const x = e.clientX - drag.boardRect.left -
-                drag.offsetX + layer.offsetWidth / 2;
-
-            const y = e.clientY - drag.boardRect.top -
-                drag.offsetY + layer.offsetHeight / 2;
-
-            layer.style.left = x + "px";
-            layer.style.top = y + "px";
-            layer.style.transform += "";
-            layer.style.marginLeft = "0";
-            layer.style.marginTop = "0";
-        });
-
-        layer.addEventListener("pointerup", e => {
-            if (drag && drag.layer === layer) drag = null;
-        });
-
-        layer.addEventListener("pointercancel", () => {
-            drag = null;
-        });
-    }
-
-    upload.addEventListener("change", e => {
-        [...e.target.files].forEach(file => {
-            if (!file.type.startsWith("image/")) return;
-
-            const url = URL.createObjectURL(file);
-            const img = document.createElement("img");
-
-            img.src = url;
-            img.className = "layer";
-            img.draggable = false;
-
-            const offset = (imageCount++ % 5) * 15;
-            img.style.left = (board.clientWidth / 2 - 65 + offset) + "px";
-            img.style.top = (board.clientHeight / 2 - 65 + offset) + "px";
-
-            img.dataset.rotation = 0;
-            img.dataset.size = 130;
-
-            board.appendChild(img);
-            addDrag(img);
-            selectLayer(img);
-        });
-
-        upload.value = "";
-    });
-
-    card.querySelector(".add-text").onclick = () => {
-        const text = document.createElement("div");
-
-        text.className = "text-layer";
-        text.textContent = "Your Text";
-        text.style.left = "35px";
-        text.style.top = "35px";
-        text.style.fontSize = "24px";
-        text.style.color = "#000000";
-
-        text.dataset.rotation = 0;
-        text.dataset.size = 130;
-
-        board.appendChild(text);
-        addDrag(text);
-        selectLayer(text);
-    };
-
-    card.querySelector(".delete").onclick = () => {
-        if (!selected || !board.contains(selected)) return;
-
-        if (selected.tagName === "IMG") {
-            URL.revokeObjectURL(selected.src);
-        }
-
-        selected.remove();
-        selected = null;
-    };
-
-    card.querySelector(".background").oninput = e => {
-        board.style.backgroundColor = e.target.value;
-    };
-
-    card.querySelector(".rotation").oninput = e => {
-        if (!selected || !board.contains(selected)) return;
-
-        selected.dataset.rotation = e.target.value;
-        updateTransform(selected);
-    };
-
-    card.querySelector(".size").oninput = e => {
-        if (!selected || !board.contains(selected)) return;
-
-        const size = Number(e.target.value);
-        selected.dataset.size = size;
-
-        if (selected.tagName === "IMG") {
-            selected.style.width = size + "px";
-            selected.style.height = size + "px";
-        } else {
-            selected.style.fontSize = size / 5 + "px";
-        }
-    };
-
-    card.querySelector(".text-content").oninput = e => {
-        if (selected && selected.classList.contains("text-layer")) {
-            selected.textContent = e.target.value;
-        }
-    };
-
-    card.querySelector(".text-color").oninput = e => {
-        if (selected && selected.classList.contains("text-layer")) {
-            selected.style.color = e.target.value;
-        }
-    };
-
-    card.querySelector(".font-size").oninput = e => {
-        if (selected && selected.classList.contains("text-layer")) {
-            selected.style.fontSize = e.target.value + "px";
-        }
-    };
-
-    board.addEventListener("pointerdown", e => {
-        if (e.target === board) {
-            selectLayer(null);
-        }
-    });
-
-    card.querySelector(".reset").onclick = () => {
-        board.querySelectorAll("img").forEach(img => {
-            URL.revokeObjectURL(img.src);
-        });
-
-        board.innerHTML = "";
-        board.style.backgroundColor = "#ffffff";
-
-        card.querySelector(".background").value = "#ffffff";
-        selected = null;
-    };
-
-    card.querySelector(".download").onclick = async () => {
-        try {
-            const canvas = document.createElement("canvas");
-            const rect = board.getBoundingClientRect();
-
-            const scale = 2;
-            canvas.width = rect.width * scale;
-            canvas.height = rect.height * scale;
-
-            const ctx = canvas.getContext("2d");
-            ctx.scale(scale, scale);
-
-            ctx.fillStyle = getComputedStyle(board).backgroundColor;
-            ctx.fillRect(0, 0, rect.width, rect.height);
-
-            const layers = [...board.children];
-
-            for (const layer of layers) {
-                const x = parseFloat(layer.style.left) || 0;
-                const y = parseFloat(layer.style.top) || 0;
-
-                ctx.save();
-
-                if (layer.tagName === "IMG") {
-                    const width = layer.offsetWidth;
-                    const height = layer.offsetHeight;
-
-                    ctx.translate(x + width / 2, y + height / 2);
-                    ctx.rotate((Number(layer.dataset.rotation) || 0) * Math.PI / 180);
-
-                    const img = new Image();
-                    img.src = layer.src;
-
-                    await img.decode();
-
-                    ctx.drawImage(
-                        img,
-                        -width / 2,
-                        -height / 2,
-                        width,
-                        height
-                    );
-                }
-
-                if (layer.classList.contains("text-layer")) {
-                    const style = getComputedStyle(layer);
-
-                    ctx.translate(x, y);
-                    ctx.rotate((Number(layer.dataset.rotation) || 0) * Math.PI / 180);
-                    ctx.fillStyle = style.color;
-                    ctx.font = `${style.fontSize} ${style.fontFamily}`;
-                    ctx.textBaseline = "top";
-
-                    const lines = layer.textContent.split("\n");
-
-                    lines.forEach((line, index) => {
-                        ctx.fillText(line, 0, index * parseFloat(style.fontSize) * 1.2);
-                    });
-                }
-
-                ctx.restore();
-            }
-
-            const link = document.createElement("a");
-            link.download = `canvas-${i}.png`;
-            link.href = canvas.toDataURL("image/png");
-            link.click();
-
-        } catch (error) {
-            alert("Could not export this canvas. Please try again.");
-            console.error(error);
-        }
-    };
+    counter.textContent =
+        String(current + 1).padStart(2, "0")
+        + " / 06";
 }
+
+function move(direction) {
+    current = (current + direction + total) % total;
+    updateGallery();
+}
+
+// UPLOAD IMAGES
+
+function uploadImage(event, number) {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please choose an image file.");
+        return;
+    }
+
+    const image = document.getElementById("image" + number);
+    const empty = document.getElementById("empty" + number);
+
+    image.src = URL.createObjectURL(file);
+    image.style.display = "block";
+    empty.style.display = "none";
+}
+
+// MOUSE DRAG AND TOUCH SWIPE
+
+const viewport = document.getElementById("viewport");
+
+let startX = 0;
+let dragging = false;
+let moved = false;
+
+viewport.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("textarea, label, input")) return;
+
+    startX = e.clientX;
+    dragging = true;
+    moved = false;
+});
+
+viewport.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+
+    if (Math.abs(e.clientX - startX) > 10) {
+        moved = true;
+    }
+});
+
+viewport.addEventListener("pointerup", (e) => {
+    if (!dragging) return;
+
+    let distance = e.clientX - startX;
+
+    if (Math.abs(distance) > 50) {
+        move(distance < 0 ? 1 : -1);
+    }
+
+    dragging = false;
+});
+
+viewport.addEventListener("pointercancel", () => {
+    dragging = false;
+});
+
+// KEYBOARD NAVIGATION
+
+document.addEventListener("keydown", (e) => {
+    if (e.target.matches("textarea, input")) return;
+
+    if (e.key === "ArrowRight") move(1);
+    if (e.key === "ArrowLeft") move(-1);
+});
+
 </script>
 
 </body>
 </html>
-
